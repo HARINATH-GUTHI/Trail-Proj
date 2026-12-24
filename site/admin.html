@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — Vastraa</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  body{ background:var(--ivory-200); }
+  .admin-nav svg{ flex-shrink:0; }
+  .admin-section{ display:none; }
+  .admin-section.active{ display:block; }
+</style>
+</head>
+<body>
+
+<div id="admin-gate-msg" style="display:none;" class="admin-lock">
+  <div class="auth-card glass" style="background:rgba(255,255,255,.95); text-align:center;">
+    <h2>Access Denied</h2>
+    <p>You must log in as the store owner to view this page.</p>
+    <a href="admin-login.html" class="btn btn-primary btn-block">Go to Owner Login</a>
+  </div>
+</div>
+
+<div class="admin-shell" id="admin-shell" style="display:none;">
+  <aside class="admin-side">
+    <div class="brand">Vastra<span>a</span> Admin</div>
+    <nav class="admin-nav">
+      <a href="#" class="active" onclick="showSection('dashboard', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg> Dashboard</a>
+      <a href="#" onclick="showSection('products', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg> Products</a>
+      <a href="#" onclick="showSection('orders', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2l1.5 4h9L18 2"/><path d="M3.5 8h17l-1.4 12.2a2 2 0 0 1-2 1.8H6.9a2 2 0 0 1-2-1.8L3.5 8z"/></svg> Orders</a>
+      <a href="#" onclick="showSection('customers', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg> Customers</a>
+      <a href="index.html" style="margin-top:20px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg> View Store</a>
+      <a href="#" onclick="VASTRAA.adminLogout(); location.href='admin-login.html';"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg> Log Out</a>
+    </nav>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div><h2 id="admin-page-title">Dashboard</h2><p style="color:var(--ink-400); font-size:.9rem; margin:4px 0 0;">Welcome back, Store Owner</p></div>
+      <span class="status-pill delivered">● Live (Demo Data)</span>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section class="admin-section active" id="sec-dashboard">
+      <div class="stat-grid" id="stat-grid"></div>
+      <div class="admin-panel">
+        <h3>Recent Orders</h3>
+        <table class="admin-table" id="dash-orders-table"></table>
+      </div>
+      <div class="admin-panel">
+        <h3>Top Selling Categories</h3>
+        <table class="admin-table" id="dash-cat-table"></table>
+      </div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section class="admin-section" id="sec-products">
+      <div class="admin-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:12px;">
+          <h3 style="margin:0;">Product Catalog (<span id="prod-count"></span>)</h3>
+          <div style="display:flex; gap:10px;">
+            <input type="text" id="admin-prod-search" placeholder="Search products…" style="padding:10px 16px; border-radius:999px; border:1.5px solid rgba(107,29,84,.15);">
+            <button class="btn btn-primary btn-sm" onclick="VASTRAA.showToast('Connect a backend to enable adding new products')">+ Add Product</button>
+          </div>
+        </div>
+        <table class="admin-table">
+          <thead><tr><th></th><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Rating</th><th>Actions</th></tr></thead>
+          <tbody id="admin-products-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ORDERS -->
+    <section class="admin-section" id="sec-orders">
+      <div class="admin-panel">
+        <h3>All Orders</h3>
+        <table class="admin-table">
+          <thead><tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead>
+          <tbody id="admin-orders-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CUSTOMERS -->
+    <section class="admin-section" id="sec-customers">
+      <div class="admin-panel">
+        <h3>Registered Customers</h3>
+        <table class="admin-table">
+          <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Orders</th></tr></thead>
+          <tbody id="admin-customers-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="js/products-data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/products.js"></script>
+<script>
+  if(!VASTRAA.isAdmin()){
+    document.getElementById('admin-gate-msg').style.display = 'flex';
+  } else {
+    document.getElementById('admin-shell').style.display = 'grid';
+    buildDashboard();
+    buildProducts();
+    buildOrders();
+    buildCustomers();
+  }
+
+  function showSection(name, el){
+    document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+    document.getElementById('sec-'+name).classList.add('active');
+    document.querySelectorAll('.admin-nav a').forEach(a => a.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('admin-page-title').textContent = name.charAt(0).toUpperCase()+name.slice(1);
+  }
+
+  function buildDashboard(){
+    const orders = VASTRAA.getOrders();
+    const products = CATALOG.getAllProducts();
+    const users = VASTRAA.getUsers();
+    const revenue = orders.reduce((n,o)=>n+o.totals.total,0);
+    document.getElementById('stat-grid').innerHTML = `
+      <div class="stat-card"><span>Total Revenue</span><strong>${VASTRAA.money(revenue)}</strong><span class="delta">↑ Demo data</span></div>
+      <div class="stat-card"><span>Total Orders</span><strong>${orders.length}</strong><span class="delta">All time</span></div>
+      <div class="stat-card"><span>Products Listed</span><strong>${products.length}</strong><span class="delta">Across 6 categories</span></div>
+      <div class="stat-card"><span>Registered Customers</span><strong>${users.length}</strong><span class="delta">Signed up</span></div>`;
+
+    document.getElementById('dash-orders-table').innerHTML = `
+      <thead><tr><th>Order ID</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+      <tbody>${orders.slice(0,6).map(o => `<tr><td>${o.id}</td><td>${o.address.name}</td><td>${VASTRAA.money(o.totals.total)}</td><td><span class="status-pill pending">${o.status}</span></td></tr>`).join('') || `<tr><td colspan="4" style="text-align:center; color:var(--ink-400); padding:24px;">No orders yet — place a test order from the storefront.</td></tr>`}</tbody>`;
+
+    const catCounts = {};
+    products.forEach(p => catCounts[p.categoryLabel] = (catCounts[p.categoryLabel]||0)+1);
+    document.getElementById('dash-cat-table').innerHTML = `
+      <thead><tr><th>Category</th><th>Products</th></tr></thead>
+      <tbody>${Object.entries(catCounts).map(([k,v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</tbody>`;
+  }
+
+  function buildProducts(list){
+    const products = list || CATALOG.getAllProducts();
+    document.getElementById('prod-count').textContent = products.length;
+    document.getElementById('admin-products-tbody').innerHTML = products.slice(0,60).map(p => `
+      <tr>
+        <td><img class="tbl-img" src="${p.image}" alt=""></td>
+        <td>${p.name}</td>
+        <td>${p.categoryLabel}</td>
+        <td>${VASTRAA.money(p.price)}</td>
+        <td>${p.stock === 0 ? '<span style="color:var(--danger);">Out of stock</span>' : p.stock}</td>
+        <td>${p.rating} ★</td>
+        <td><a href="product.html?id=${p.id}" target="_blank" class="btn btn-outline btn-sm">View</a></td>
+      </tr>`).join('');
+    if(products.length > 60){
+      document.getElementById('admin-products-tbody').innerHTML += `<tr><td colspan="7" style="text-align:center; color:var(--ink-400); padding:14px;">Showing 60 of ${products.length} — refine search to see more.</td></tr>`;
+    }
+  }
+  document.getElementById('admin-prod-search').addEventListener('input', (e) => {
+    const q = e.target.value.toLowerCase();
+    buildProducts(CATALOG.getAllProducts().filter(p => p.name.toLowerCase().includes(q)));
+  });
+
+  function buildOrders(){
+    const orders = VASTRAA.getOrders();
+    document.getElementById('admin-orders-tbody').innerHTML = orders.length ? orders.map(o => `
+      <tr>
+        <td>${o.id}</td>
+        <td>${o.address.name}</td>
+        <td>${new Date(o.date).toLocaleDateString('en-IN')}</td>
+        <td>${o.items.reduce((n,i)=>n+i.qty,0)}</td>
+        <td>${VASTRAA.money(o.totals.total)}</td>
+        <td style="text-transform:uppercase;">${o.paymentMethod}</td>
+        <td>
+          <select onchange="updateOrderStatus('${o.id}', this.value)" style="padding:6px 10px; border-radius:8px; border:1px solid rgba(107,29,84,.15);">
+            ${['Processing','Shipped','Out for Delivery','Delivered','Cancelled'].map(s => `<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </td>
+      </tr>`).join('') : `<tr><td colspan="7" style="text-align:center; color:var(--ink-400); padding:24px;">No orders placed yet.</td></tr>`;
+  }
+  function updateOrderStatus(id, status){
+    const orders = VASTRAA.getOrders();
+    const o = orders.find(x => x.id === id);
+    if(o){ o.status = status; VASTRAA.saveOrders(orders); VASTRAA.showToast('Order status updated'); buildDashboard(); }
+  }
+
+  function buildCustomers(){
+    const users = VASTRAA.getUsers();
+    const orders = VASTRAA.getOrders();
+    document.getElementById('admin-customers-tbody').innerHTML = users.length ? users.map(u => `
+      <tr>
+        <td>${u.name}</td><td>${u.email}</td><td>${u.phone||'—'}</td>
+        <td>${new Date(u.joined).toLocaleDateString('en-IN')}</td>
+        <td>${orders.filter(o=>o.user===u.email).length}</td>
+      </tr>`).join('') : `<tr><td colspan="5" style="text-align:center; color:var(--ink-400); padding:24px;">No customers registered yet.</td></tr>`;
+  }
+</script>
+</body>
+</html>

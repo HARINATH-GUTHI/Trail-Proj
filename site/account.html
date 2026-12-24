@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Account — Vastraa</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<section class="section">
+  <div class="container" id="account-root" style="max-width:900px;"></div>
+</section>
+
+<div id="site-footer"></div>
+
+<script src="js/products-data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/products.js"></script>
+<script src="js/partials.js"></script>
+<script>
+  initPartials('');
+  const user = VASTRAA.getUser();
+  const root = document.getElementById('account-root');
+
+  if(!user){
+    root.innerHTML = `
+      <div class="empty-page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <h3>You're not logged in</h3>
+        <p style="color:var(--ink-400); margin:10px 0 24px;">Log in to view your account and order history.</p>
+        <a href="login.html" class="btn btn-primary">Log In</a>
+      </div>`;
+  } else {
+    const orders = VASTRAA.getOrders().filter(o => o.user === user.email);
+    root.innerHTML = `
+      <div class="glass reveal" style="border-radius:var(--radius-lg); padding:32px; margin-bottom:26px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div style="display:flex; align-items:center; gap:18px;">
+          <div style="width:64px; height:64px; border-radius:50%; background:var(--grad-royal); color:#fff; display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:1.6rem;">${user.name[0].toUpperCase()}</div>
+          <div>
+            <h2 style="margin-bottom:4px;">${user.name}</h2>
+            <p style="color:var(--ink-400); margin:0; font-size:.92rem;">${user.email} &nbsp;·&nbsp; ${user.phone||'—'}</p>
+          </div>
+        </div>
+        <button class="btn btn-outline" onclick="VASTRAA.logout()">Log Out</button>
+      </div>
+
+      <div class="reveal">
+        <h3 style="margin-bottom:18px;">Order History</h3>
+        ${orders.length === 0 ? `<div class="glass" style="border-radius:var(--radius-md); padding:30px; text-align:center; color:var(--ink-400);">No orders yet. <a href="shop.html" style="color:var(--plum-800); font-weight:600;">Start shopping →</a></div>` :
+        orders.map(o => `
+          <div class="glass" style="border-radius:var(--radius-md); padding:20px 22px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div>
+              <strong>${o.id}</strong>
+              <div style="font-size:.82rem; color:var(--ink-400);">${new Date(o.date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})} · ${o.items.reduce((n,i)=>n+i.qty,0)} items · ${VASTRAA.money(o.totals.total)}</div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <span class="status-pill pending">${o.status}</span>
+              <a href="track-order.html?id=${o.id}" class="btn btn-outline btn-sm">Track</a>
+            </div>
+          </div>`).join('')}
+      </div>`;
+  }
+</script>
+</body>
+</html>

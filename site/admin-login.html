@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Owner Login — Vastraa Admin</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="admin-lock">
+  <div class="auth-card glass" style="background:rgba(255,255,255,.95);">
+    <span class="hero-eyebrow" style="background:rgba(201,162,75,.18);">Restricted Area</span>
+    <h2 style="margin-top:14px;">Store Owner Login</h2>
+    <p>This panel is only for the Vastraa store owner. Enter your admin passkey to continue.</p>
+    <div class="form-error" id="admin-error"></div>
+    <form id="admin-login-form">
+      <div class="field"><label>Admin Passkey</label><input type="password" id="a-pass" required placeholder="Enter passkey"></div>
+      <button type="submit" class="btn btn-primary btn-block btn-lg">Enter Admin Panel</button>
+    </form>
+    <p style="font-size:.78rem; color:var(--ink-400); margin-top:20px; line-height:1.6;">Demo passkey: <code>vastraa-owner-2026</code><br>
+    This is a client-side demo gate only. In production, protect <em>/admin</em> with real server-side authentication and role checks — never trust the browser to enforce who is an admin.</p>
+    <p class="auth-foot"><a href="index.html" style="color:var(--plum-800); font-weight:600;">← Back to store</a></p>
+  </div>
+</div>
+
+<script src="js/products-data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const pass = document.getElementById('a-pass').value;
+    if(VASTRAA.adminLogin(pass)){
+      location.href = 'admin.html';
+    } else {
+      const err = document.getElementById('admin-error');
+      err.textContent = 'Incorrect passkey. Access denied.';
+      err.classList.add('show');
+    }
+  });
+</script>
+</body>
+</html>

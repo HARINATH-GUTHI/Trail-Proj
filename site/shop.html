@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shop All — Vastraa</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<section class="page-hero reveal">
+  <div class="container">
+    <span class="eyebrow" id="shop-eyebrow">Shop</span>
+    <h1 id="shop-title">All Products</h1>
+  </div>
+</section>
+
+<section class="section" style="padding-top:26px;">
+  <div class="container shop-layout">
+
+    <!-- FILTERS -->
+    <aside class="filter-panel glass reveal">
+      <div class="filter-group">
+        <h4>Category</h4>
+        <div id="filter-category"></div>
+      </div>
+      <div class="filter-group">
+        <h4>Size</h4>
+        <div class="filter-option" id="size-options" style="flex-wrap:wrap; display:flex; gap:8px;"></div>
+      </div>
+      <div class="filter-group">
+        <h4>Price Range</h4>
+        <div class="price-range">
+          <input type="range" id="price-slider" min="0" max="8000" value="8000" step="100">
+          <span style="font-size:.85rem; color:var(--ink-600);">Up to <strong id="price-slider-val">₹8,000</strong></span>
+        </div>
+      </div>
+      <div class="filter-group">
+        <h4>Color</h4>
+        <div class="color-swatches" id="color-swatches"></div>
+      </div>
+      <div class="filter-group">
+        <h4>Minimum Rating</h4>
+        <select id="rating-filter" style="width:100%; padding:10px; border-radius:10px; border:1.5px solid rgba(107,29,84,.15);">
+          <option value="0">Any Rating</option>
+          <option value="4">4★ &amp; above</option>
+          <option value="4.5">4.5★ &amp; above</option>
+        </select>
+      </div>
+      <button class="btn btn-outline btn-block btn-sm" onclick="clearFilters()">Clear All Filters</button>
+    </aside>
+
+    <!-- RESULTS -->
+    <div>
+      <div class="shop-toolbar reveal">
+        <span id="result-count" style="color:var(--ink-600); font-size:.95rem;"></span>
+        <select id="sort-select">
+          <option value="popular">Sort: Popularity</option>
+          <option value="new">Sort: Newest First</option>
+          <option value="price-low">Sort: Price — Low to High</option>
+          <option value="price-high">Sort: Price — High to Low</option>
+          <option value="rating">Sort: Highest Rated</option>
+          <option value="discount">Sort: Biggest Discount</option>
+        </select>
+      </div>
+      <div class="chip-row" id="active-chips"></div>
+      <div class="product-grid" id="shop-grid"></div>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+
+<script src="js/products-data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/products.js"></script>
+<script src="js/partials.js"></script>
+<script>
+  initPartials('shop.html');
+
+  const params = new URLSearchParams(location.search);
+  let state = {
+    categories: params.get('cat') ? [params.get('cat')] : [],
+    sizes: [],
+    maxPrice: 8000,
+    colors: [],
+    minRating: 0,
+    query: params.get('q') || '',
+    sort: params.get('sort') || 'popular',
+    page: 1
+  };
+  const PER_PAGE = 12;
+  const ALL = CATALOG.getAllProducts();
+  const ALL_SIZES = [...new Set(ALL.flatMap(p => p.sizes))].sort();
+  const ALL_COLORS = [...new Set(ALL.map(p => p.color))];
+  const COLOR_HEX = { "Maroon":"#7b1e3a","Navy Blue":"#1c2b4a","Mustard Yellow":"#d8ab1f","Emerald Green":"#0f6b47","Ivory":"#f2ead8","Charcoal Grey":"#3a3a3f","Wine Red":"#722336","Peach":"#f3b28a","Royal Blue":"#25439e","Blush Pink":"#f2b8c6","Teal":"#0f7a7a","Olive":"#6b6b1f","Coral":"#f16a5a","Sky Blue":"#7ec8e3","Beige":"#e6d3b3" };
+
+  function buildFilters(){
+    document.getElementById('filter-category').innerHTML = Object.entries(CATALOG.CATEGORY_META).map(([key,meta]) => `
+      <label class="filter-option"><input type="checkbox" value="${key}" ${state.categories.includes(key)?'checked':''} onchange="toggleCategory('${key}')"> ${meta.label} <span style="color:var(--ink-400); margin-left:auto;">(${CATALOG.getByCategory(key).length})</span></label>
+    `).join('');
+
+    document.getElementById('size-options').innerHTML = ALL_SIZES.map(s => `
+      <span class="size-opt ${state.sizes.includes(s)?'active':''}" style="min-width:40px; padding:8px 10px; font-size:.82rem;" onclick="toggleSize('${s}')">${s}</span>
+    `).join('');
+
+    document.getElementById('color-swatches').innerHTML = ALL_COLORS.map(c => `
+      <span class="swatch ${state.colors.includes(c)?'active':''}" title="${c}" style="background:${COLOR_HEX[c]||'#ccc'}" onclick="toggleColor('${c}')"></span>
+    `).join('');
+  }
+
+  function toggleCategory(key){
+    state.categories = state.categories.includes(key) ? state.categories.filter(c=>c!==key) : [...state.categories, key];
+    state.page = 1; render();
+  }
+  function toggleSize(s){
+    state.sizes = state.sizes.includes(s) ? state.sizes.filter(x=>x!==s) : [...state.sizes, s];
+    state.page = 1; render();
+  }
+  function toggleColor(c){
+    state.colors = state.colors.includes(c) ? state.colors.filter(x=>x!==c) : [...state.colors, c];
+    state.page = 1; render();
+  }
+  function clearFilters(){
+    state = { categories:[], sizes:[], maxPrice:8000, colors:[], minRating:0, query:'', sort:'popular', page:1 };
+    document.getElementById('price-slider').value = 8000;
+    document.getElementById('rating-filter').value = 0;
+    buildFilters(); render();
+  }
+
+  document.getElementById('price-slider').addEventListener('input', (e) => {
+    state.maxPrice = Number(e.target.value);
+    document.getElementById('price-slider-val').textContent = '₹' + Number(e.target.value).toLocaleString('en-IN');
+    state.page = 1; render();
+  });
+  document.getElementById('rating-filter').addEventListener('change', (e) => {
+    state.minRating = Number(e.target.value); state.page = 1; render();
+  });
+  document.getElementById('sort-select').addEventListener('change', (e) => {
+    state.sort = e.target.value; render();
+  });
+  if(state.sort) document.getElementById('sort-select').value = state.sort;
+
+  function getFiltered(){
+    let list = ALL.filter(p => {
+      if(state.categories.length && !state.categories.includes(p.category)) return false;
+      if(state.sizes.length && !p.sizes.some(s => state.sizes.includes(s))) return false;
+      if(p.price > state.maxPrice) return false;
+      if(state.colors.length && !state.colors.includes(p.color)) return false;
+      if(p.rating < state.minRating) return false;
+      if(state.query){
+        const q = state.query.toLowerCase();
+        if(!p.name.toLowerCase().includes(q) && !p.categoryLabel.toLowerCase().includes(q) && !p.subtype.toLowerCase().includes(q)) return false;
+      }
+      return true;
+    });
+    switch(state.sort){
+      case 'price-low': list.sort((a,b)=>a.price-b.price); break;
+      case 'price-high': list.sort((a,b)=>b.price-a.price); break;
+      case 'rating': list.sort((a,b)=>b.rating-a.rating); break;
+      case 'discount': list.sort((a,b)=>b.discount-a.discount); break;
+      case 'new': list.sort((a,b)=>b.id-a.id); break;
+      default: list.sort((a,b)=>b.reviews-a.reviews);
+    }
+    return list;
+  }
+
+  function renderChips(){
+    const chips = [];
+    state.categories.forEach(c => chips.push({label: CATALOG.CATEGORY_META[c].label, clear: () => toggleCategory(c)}));
+    state.sizes.forEach(s => chips.push({label: 'Size ' + s, clear: () => toggleSize(s)}));
+    state.colors.forEach(c => chips.push({label: c, clear: () => toggleColor(c)}));
+    if(state.query) chips.push({label: '"' + state.query + '"', clear: () => { state.query=''; render(); }});
+    const el = document.getElementById('active-chips');
+    if(!chips.length){ el.innerHTML=''; return; }
+    el.innerHTML = chips.map((c,i) => `<span class="chip">${c.label} <button onclick="window.__chipClear${i}()">✕</button></span>`).join('');
+    chips.forEach((c,i) => window['__chipClear'+i] = c.clear);
+  }
+
+  function renderPagination(total){
+    const pages = Math.ceil(total / PER_PAGE);
+    const el = document.getElementById('pagination');
+    if(pages <= 1){ el.innerHTML=''; return; }
+    let html = '';
+    for(let i=1;i<=pages;i++){
+      html += `<button class="${state.page===i?'active':''}" onclick="state.page=${i}; render(); window.scrollTo({top:document.getElementById('shop-grid').offsetTop-120,behavior:'smooth'});">${i}</button>`;
+    }
+    el.innerHTML = html;
+  }
+
+  function render(){
+    const filtered = getFiltered();
+    document.getElementById('result-count').textContent = `${filtered.length} products found`;
+    const start = (state.page-1)*PER_PAGE;
+    CATALOG.renderGrid('#shop-grid', filtered.slice(start, start+PER_PAGE));
+    renderPagination(filtered.length);
+    renderChips();
+    buildFilters();
+    const title = state.categories.length === 1 ? CATALOG.CATEGORY_META[state.categories[0]].label : (state.query ? `Results for "${state.query}"` : 'All Products');
+    document.getElementById('shop-title').textContent = title;
+  }
+
+  render();
+</script>
+</body>
+</html>

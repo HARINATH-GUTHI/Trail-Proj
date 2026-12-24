@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vastraa — Contemporary Indian Fashion</title>
+<meta name="description" content="Shop shirts, pants, shoes, ethnic wear and accessories with modern Indian craftsmanship.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="reveal">
+      <span class="hero-eyebrow">✦ Festive Edit 2026</span>
+      <h1>Wear your <em>heritage</em>,<br>styled for today.</h1>
+      <p>From handloom sarees to tailored shirts — discover 200+ pieces blending Indian craftsmanship with contemporary silhouettes.</p>
+      <div class="hero-cta">
+        <a href="shop.html" class="btn btn-primary btn-lg sheen">Shop the Collection</a>
+        <a href="shop.html?cat=ethnic-women" class="btn btn-outline btn-lg">Explore Ethnic Wear</a>
+      </div>
+      <div class="hero-stats">
+        <div><strong>200+</strong><span>Curated Products</span></div>
+        <div><strong>45k+</strong><span>Happy Customers</span></div>
+        <div><strong>4.7★</strong><span>Average Rating</span></div>
+      </div>
+    </div>
+    <div class="hero-visual reveal">
+      <div class="hero-card-main">
+        <img src="https://loremflickr.com/800/1000/saree,indian-fashion,model/all?lock=55" alt="Featured Indian fashion look">
+      </div>
+      <div class="floating-card glass fc1">
+        <div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg></div>
+        <div><strong>Free Returns</strong><span>Within 14 days</span></div>
+      </div>
+      <div class="floating-card glass fc2">
+        <div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.9 6.3L22 9.3l-5 5 1.2 7.2L12 18l-6.2 3.5L7 14.3l-5-5 7.1-1z"/></svg></div>
+        <div><strong>4.8/5 Rating</strong><span>from 12,400 reviews</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORY RAIL -->
+<section class="section" style="padding-top:0;">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <span class="eyebrow">Browse</span>
+        <h2>Shop by Category</h2>
+      </div>
+      <a href="shop.html" class="link-arrow">View all<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="cat-rail reveal-stagger" id="cat-rail"></div>
+  </div>
+</section>
+
+<!-- TRENDING -->
+<section class="section" style="background:var(--ivory-200);">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <span class="eyebrow">Handpicked</span>
+        <h2>Trending Right Now</h2>
+        <p>Our most-loved styles this week, chosen by our community.</p>
+      </div>
+      <a href="shop.html?sort=rating" class="link-arrow">View all<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="product-grid" id="trending-grid"></div>
+  </div>
+</section>
+
+<!-- ETHNIC SPOTLIGHT BANNER -->
+<section class="section">
+  <div class="container">
+    <div class="reveal" style="border-radius:var(--radius-lg); overflow:hidden; position:relative; display:grid; grid-template-columns:1fr 1fr; align-items:center; background:var(--grad-royal); min-height:340px;">
+      <div style="padding:50px; color:#fff; z-index:2;">
+        <span class="hero-eyebrow" style="background:rgba(255,255,255,.15); color:var(--gold-300);">New Arrivals</span>
+        <h2 style="color:#fff; font-size:2.2rem; margin:14px 0 14px;">Handloom Sarees,<br>Woven with Legacy</h2>
+        <p style="color:rgba(255,255,255,.8); max-width:380px; margin-bottom:24px;">Banarasi silk, Chanderi cotton and Georgette drapes — each piece tells a story of Indian weaving traditions.</p>
+        <a href="shop.html?cat=ethnic-women" class="btn btn-gold sheen">Shop Sarees</a>
+      </div>
+      <img src="https://loremflickr.com/700/700/saree,silk/all?lock=77" alt="Saree collection" style="height:100%; width:100%; object-fit:cover; opacity:.92;">
+    </div>
+  </div>
+</section>
+
+<!-- NEW ARRIVALS GRID -->
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <span class="eyebrow">Just Dropped</span>
+        <h2>New Arrivals</h2>
+      </div>
+      <a href="shop.html?sort=new" class="link-arrow">View all<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="product-grid" id="new-grid"></div>
+  </div>
+</section>
+
+<!-- TRUST BADGES -->
+<section class="section" style="padding-top:0;">
+  <div class="container">
+    <div class="trust-grid reveal-stagger">
+      <div class="trust-card glass">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="6" width="16" height="12" rx="2"/><path d="M17 10h3l3 3v3h-6"/><circle cx="6" cy="19" r="1.6"/><circle cx="17.5" cy="19" r="1.6"/></svg></div>
+        <h4>Free Shipping</h4><p>On orders above ₹1,999</p>
+      </div>
+      <div class="trust-card glass">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div>
+        <h4>Secure Payments</h4><p>100% protected checkout</p>
+      </div>
+      <div class="trust-card glass">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 3v6h6"/></svg></div>
+        <h4>Easy 14-Day Returns</h4><p>No questions asked</p>
+      </div>
+      <div class="trust-card glass">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4.5 8-11V5l-8-3-8 3v6c0 6.5 8 11 8 11z"/></svg></div>
+        <h4>Authentic Craft</h4><p>Verified artisan partners</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section" style="background:var(--ivory-200);">
+  <div class="container">
+    <div class="section-head reveal">
+      <div><span class="eyebrow">Reviews</span><h2>Loved by Our Customers</h2></div>
+    </div>
+    <div class="testi-grid reveal-stagger">
+      <div class="testi-card glass">
+        <div class="stars">★★★★★</div>
+        <p>"The saree quality exceeded my expectations — the fabric feels premium and the fit was perfect. Delivery was quick too!"</p>
+        <div class="testi-user"><img src="https://loremflickr.com/100/100/woman,portrait/all?lock=201" alt=""><div><strong>Ananya Rao</strong><span>Hyderabad</span></div></div>
+      </div>
+      <div class="testi-card glass">
+        <div class="stars">★★★★★</div>
+        <p>"Finally a site that gets Indian fashion right — modern cuts with traditional fabrics. My go-to for festive shopping now."</p>
+        <div class="testi-user"><img src="https://loremflickr.com/100/100/man,portrait/all?lock=202" alt=""><div><strong>Rohit Malhotra</strong><span>Delhi</span></div></div>
+      </div>
+      <div class="testi-card glass">
+        <div class="stars">★★★★★</div>
+        <p>"Ordered a kurta set for a wedding and got so many compliments. The tracking updates kept me informed the whole way."</p>
+        <div class="testi-user"><img src="https://loremflickr.com/100/100/woman,portrait,indian/all?lock=203" alt=""><div><strong>Priya Menon</strong><span>Bengaluru</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="section">
+  <div class="container">
+    <div class="newsletter reveal">
+      <h2>Join the Vastraa Circle</h2>
+      <p>Be first to know about new drops, festive sales and styling edits.</p>
+      <form class="newsletter-form" onsubmit="event.preventDefault(); VASTRAA.showToast('Subscribed! Welcome to Vastraa.'); this.reset();">
+        <input type="email" required placeholder="Enter your email">
+        <button class="btn btn-gold" type="submit">Subscribe</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+
+<script src="js/products-data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/products.js"></script>
+<script src="js/partials.js"></script>
+<script>
+  initPartials('index.html');
+
+  // Category rail
+  const catRail = document.getElementById('cat-rail');
+  catRail.innerHTML = Object.entries(CATALOG.CATEGORY_META).map(([key, meta]) => {
+    const count = CATALOG.getByCategory(key).length;
+    return `<a href="shop.html?cat=${key}" class="cat-card">
+      <img src="${meta.hero}" alt="${meta.label}">
+      <div class="cat-label"><strong>${meta.label}</strong><span>${count} styles</span></div>
+    </a>`;
+  }).join('');
+
+  // Trending = highest rated
+  const trending = [...CATALOG.getAllProducts()].sort((a,b) => b.rating - a.rating).slice(0, 8);
+  CATALOG.renderGrid('#trending-grid', trending);
+
+  // New arrivals = highest id (most recently "added")
+  const fresh = [...CATALOG.getAllProducts()].sort((a,b) => b.id - a.id).slice(0, 8);
+  CATALOG.renderGrid('#new-grid', fresh);
+</script>
+</body>
+</html>

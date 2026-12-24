@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account — Vastraa</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<div class="auth-wrap">
+  <div class="auth-card glass reveal">
+    <h2>Create your account</h2>
+    <p>Join Vastraa for personalised recommendations and faster checkout.</p>
+    <div class="form-error" id="signup-error"></div>
+    <form id="signup-form">
+      <div class="field"><label>Full Name</label><input type="text" id="s-name" required placeholder="Ananya Rao"></div>
+      <div class="field"><label>Email Address</label><input type="email" id="s-email" required placeholder="you@example.com"></div>
+      <div class="field"><label>Phone Number</label><input type="tel" id="s-phone" pattern="[0-9]{10}" required placeholder="98765 43210"></div>
+      <div class="field"><label>Password</label><input type="password" id="s-password" required minlength="6" placeholder="At least 6 characters"></div>
+      <div class="checkbox-row"><input type="checkbox" required> I agree to the Terms of Service and Privacy Policy</div>
+      <button type="submit" class="btn btn-primary btn-block btn-lg sheen">Create Account</button>
+    </form>
+    <div class="auth-divider">or sign up with</div>
+    <div class="social-auth">
+      <button type="button" onclick="VASTRAA.showToast('Connect a real OAuth provider to enable this')">Google</button>
+      <button type="button" onclick="VASTRAA.showToast('Connect a real OAuth provider to enable this')">Facebook</button>
+    </div>
+    <p class="auth-foot">Already have an account? <a href="login.html" style="color:var(--plum-800); font-weight:700;">Log in</a></p>
+  </div>
+</div>
+
+<div id="site-footer"></div>
+
+<script src="js/products-data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/products.js"></script>
+<script src="js/partials.js"></script>
+<script>
+  initPartials('');
+  document.getElementById('signup-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('s-name').value;
+    const email = document.getElementById('s-email').value;
+    const phone = document.getElementById('s-phone').value;
+    const password = document.getElementById('s-password').value;
+    const result = VASTRAA.signup(name, email, password, phone);
+    const errEl = document.getElementById('signup-error');
+    if(result.ok){
+      VASTRAA.showToast('Account created! Welcome to Vastraa.');
+      setTimeout(() => location.href = 'account.html', 500);
+    } else {
+      errEl.textContent = result.msg;
+      errEl.classList.add('show');
+    }
+  });
+</script>
+</body>
+</html>

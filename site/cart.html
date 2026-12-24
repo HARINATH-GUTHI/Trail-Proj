@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Bag — Vastraa</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<section class="page-hero reveal">
+  <div class="container">
+    <span class="eyebrow">Step 1 of 3</span>
+    <h1>Your Shopping Bag</h1>
+  </div>
+</section>
+
+<section class="section" style="padding-top:20px;">
+  <div class="container checkout-grid">
+    <div class="co-step glass reveal" id="bag-items"></div>
+    <div class="summary-card glass reveal" id="bag-summary"></div>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+
+<script src="js/products-data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/products.js"></script>
+<script src="js/partials.js"></script>
+<script>
+  initPartials('');
+
+  function renderBag(){
+    const cart = VASTRAA.getCart();
+    const itemsEl = document.getElementById('bag-items');
+    const sumEl = document.getElementById('bag-summary');
+
+    if(cart.length === 0){
+      itemsEl.innerHTML = `<div class="empty-state">
+        <svg viewBox="0 0 24 24" width="70" height="70" fill="none" stroke="currentColor" stroke-width="1.4" style="margin:0 auto 16px;"><path d="M6 2l1.5 4h9L18 2"/><path d="M3.5 8h17l-1.4 12.2a2 2 0 0 1-2 1.8H6.9a2 2 0 0 1-2-1.8L3.5 8z"/></svg>
+        <h3>Your bag is empty</h3><p style="margin-bottom:20px;">Looks like you haven't added anything yet.</p>
+        <a href="shop.html" class="btn btn-primary">Continue Shopping</a></div>`;
+      sumEl.innerHTML = '';
+      return;
+    }
+
+    let subtotal = 0, mrpTotal = 0;
+    itemsEl.innerHTML = `<h3>Items (${cart.reduce((n,i)=>n+i.qty,0)})</h3>` + cart.map(item => {
+      const p = CATALOG.getById(item.productId);
+      if(!p) return '';
+      subtotal += p.price * item.qty;
+      mrpTotal += p.mrp * item.qty;
+      return `
+      <div class="cart-item">
+        <img src="${p.image}" alt="${p.name}">
+        <div class="cart-item-info">
+          <strong>${p.name}</strong>
+          <span>Size: ${item.size} &nbsp;·&nbsp; ${p.brand}</span><br>
+          <div style="display:flex; align-items:center; gap:14px; margin-top:8px;">
+            <span class="price-now" style="font-size:1.05rem;">${VASTRAA.money(p.price)}</span>
+            <div class="qty-row" style="margin-top:0;">
+              <button class="qty-btn" onclick="changeQty('${item.key}',-1); renderBag();">−</button>
+              <span>${item.qty}</span>
+              <button class="qty-btn" onclick="changeQty('${item.key}',1); renderBag();">+</button>
+            </div>
+            <button class="remove-btn" onclick="changeQty('${item.key}','remove'); renderBag();">Remove</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+
+    const shipping = subtotal >= 1999 ? 0 : 99;
+    const total = subtotal + shipping;
+    sumEl.innerHTML = `
+      <h3>Order Summary</h3>
+      <div class="summary-row"><span>MRP Total</span><span>${VASTRAA.money(mrpTotal)}</span></div>
+      <div class="summary-row"><span>Discount</span><span style="color:var(--success);">− ${VASTRAA.money(mrpTotal-subtotal)}</span></div>
+      <div class="summary-row"><span>Shipping</span><span>${shipping===0?'FREE':VASTRAA.money(shipping)}</span></div>
+      <div class="summary-row total"><span>Total</span><span>${VASTRAA.money(total)}</span></div>
+      <a href="checkout.html" class="btn btn-primary btn-block btn-lg sheen" style="margin-top:18px;">Proceed to Checkout</a>
+      <a href="shop.html" class="btn btn-outline btn-block" style="margin-top:10px;">Continue Shopping</a>`;
+  }
+  function onCartChanged(){ renderBag(); }
+  renderBag();
+</script>
+</body>
+</html>

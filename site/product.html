@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product — Vastraa</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<section class="section" style="padding-top:22px;">
+  <div class="container">
+    <div class="breadcrumbs reveal" id="breadcrumbs"></div>
+    <div class="pd-grid reveal" id="pd-root"></div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--ivory-200);">
+  <div class="container">
+    <div class="section-head reveal">
+      <div><span class="eyebrow">You May Also Like</span><h2>Similar Styles</h2></div>
+    </div>
+    <div class="product-grid" id="related-grid"></div>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+
+<script src="js/products-data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/products.js"></script>
+<script src="js/partials.js"></script>
+<script>
+  initPartials('');
+
+  const id = new URLSearchParams(location.search).get('id');
+  const p = CATALOG.getById(id);
+  let selectedSize = null;
+  let qty = 1;
+
+  if(!p){
+    document.getElementById('pd-root').innerHTML = `<div class="empty-page" style="grid-column:1/-1"><h3>Product not found</h3><a href="shop.html" class="btn btn-primary" style="margin-top:16px;">Back to Shop</a></div>`;
+  } else {
+    document.title = p.name + ' — Vastraa';
+    document.getElementById('breadcrumbs').innerHTML = `<a href="index.html">Home</a> / <a href="shop.html?cat=${p.category}">${p.categoryLabel}</a> / ${p.name}`;
+
+    document.getElementById('pd-root').innerHTML = `
+      <div>
+        <div class="pd-gallery-main"><img id="pd-main-img" src="${p.image}" alt="${p.name}"></div>
+        <div class="pd-thumbs">
+          <img src="${p.image}" class="active" onclick="switchImg(this,'${p.image}')">
+          <img src="${p.image2}" onclick="switchImg(this,'${p.image2}')">
+        </div>
+      </div>
+      <div class="pd-info">
+        <span class="product-brand">${p.brand}</span>
+        <h1>${p.name}</h1>
+        <div class="product-rating"><span class="rating-box">${p.rating} ★</span> ${p.reviews} reviews &nbsp;·&nbsp; ${p.stock>0 ? `<span style="color:var(--success); font-weight:600;">In Stock</span>` : `<span style="color:var(--danger); font-weight:600;">Out of Stock</span>`}</div>
+        <div class="pd-price-row">
+          <span class="price-now">${VASTRAA.money(p.price)}</span>
+          <span class="price-mrp">${VASTRAA.money(p.mrp)}</span>
+          <span class="price-off">${p.discount}% off</span>
+        </div>
+        <p class="pd-desc">${p.description}</p>
+
+        <div class="pd-select-label"><span>Select Size</span><a href="#" style="color:var(--plum-800); font-weight:600;">Size Guide</a></div>
+        <div class="size-grid" id="size-grid">
+          ${p.sizes.map(s => `<span class="size-opt" onclick="selectSize('${s}', this)">${s}</span>`).join('')}
+        </div>
+
+        <div class="pd-select-label"><span>Quantity</span></div>
+        <div class="pd-qty">
+          <div class="qty-box">
+            <button onclick="changePdQty(-1)">−</button>
+            <span id="pd-qty-val">1</span>
+            <button onclick="changePdQty(1)">+</button>
+          </div>
+          <span style="font-size:.85rem; color:var(--ink-400);">${p.stock} pieces available</span>
+        </div>
+
+        <div class="pd-actions">
+          <button class="btn btn-primary btn-lg sheen" style="flex:1;" onclick="addPdToCart()" ${p.stock===0?'disabled':''}>${p.stock===0?'Out of Stock':'Add to Bag'}</button>
+          <button class="btn btn-outline btn-lg" onclick="buyNow()" ${p.stock===0?'disabled':''}>Buy Now</button>
+          <button class="icon-btn" style="width:58px;height:58px;" onclick="toggleWishBtn(this)" aria-label="Wishlist">${ICONS.heart}</button>
+        </div>
+
+        <div class="pd-meta-row">
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="6" width="16" height="12" rx="2"/><path d="M17 10h3l3 3v3h-6"/></svg> Free shipping over ₹1,999</div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 3v6h6"/></svg> 14-day easy returns</div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg> 100% secure payment</div>
+        </div>
+
+        <div class="pd-tabs">
+          <div class="pd-tab active" onclick="switchTab(this,'desc')">Description</div>
+          <div class="pd-tab" onclick="switchTab(this,'care')">Care Guide</div>
+          <div class="pd-tab" onclick="switchTab(this,'reviews')">Reviews (${p.reviews})</div>
+        </div>
+        <div id="tab-desc">${p.description} Fabric: Premium blend. Fit: Regular. Occasion: Festive &amp; everyday wear.</div>
+        <div id="tab-care" style="display:none;">Dry clean recommended for embellished pieces. Machine wash cold for cotton fabrics. Do not bleach. Iron on reverse at low heat.</div>
+        <div id="tab-reviews" style="display:none;">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;"><span class="stars" style="color:var(--gold-500);">${VASTRAA.starString(p.rating)}</span> ${p.rating} out of 5 · ${p.reviews} ratings</div>
+          <p style="color:var(--ink-600); font-size:.92rem;">"Great fit and fabric quality, true to size." — Verified Buyer</p>
+        </div>
+      </div>`;
+
+    // Related
+    const related = CATALOG.getByCategory(p.category).filter(x => x.id !== p.id).sort(()=>0.5-Math.random()).slice(0,4);
+    CATALOG.renderGrid('#related-grid', related);
+  }
+
+  function switchImg(el, src){
+    document.getElementById('pd-main-img').src = src;
+    document.querySelectorAll('.pd-thumbs img').forEach(i => i.classList.remove('active'));
+    el.classList.add('active');
+  }
+  function selectSize(s, el){
+    selectedSize = s;
+    document.querySelectorAll('.size-opt').forEach(o => o.classList.remove('active'));
+    el.classList.add('active');
+  }
+  function changePdQty(d){
+    qty = Math.max(1, qty + d);
+    document.getElementById('pd-qty-val').textContent = qty;
+  }
+  function requireSize(){
+    if(!selectedSize){ VASTRAA.showToast('Please select a size first'); return false; }
+    return true;
+  }
+  function addPdToCart(){
+    if(!requireSize()) return;
+    VASTRAA.addToCart(p.id, selectedSize, qty);
+  }
+  function buyNow(){
+    if(!requireSize()) return;
+    VASTRAA.addToCart(p.id, selectedSize, qty);
+    location.href = 'checkout.html';
+  }
+  function toggleWishBtn(btn){
+    const active = VASTRAA.toggleWishlist(p.id);
+    btn.classList.toggle('active', active);
+  }
+  function switchTab(el, tab){
+    document.querySelectorAll('.pd-tab').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active');
+    ['desc','care','reviews'].forEach(t => document.getElementById('tab-'+t).style.display = t===tab?'block':'none');
+  }
+</script>
+</body>
+</html>

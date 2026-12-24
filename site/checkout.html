@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout — Vastraa</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<section class="page-hero reveal">
+  <div class="container">
+    <span class="eyebrow">Step 2 of 3</span>
+    <h1>Checkout</h1>
+  </div>
+</section>
+
+<section class="section" style="padding-top:20px;">
+  <div class="container checkout-grid">
+    <div>
+      <div class="co-step glass reveal">
+        <h3><span class="num">1</span> Shipping Address</h3>
+        <form id="address-form">
+          <div class="field-row">
+            <div class="field"><label>Full Name</label><input type="text" required id="f-name" placeholder="Ananya Rao"></div>
+            <div class="field"><label>Phone Number</label><input type="tel" required id="f-phone" pattern="[0-9]{10}" placeholder="98765 43210"></div>
+          </div>
+          <div class="field"><label>Address Line</label><input type="text" required id="f-address" placeholder="Flat / House no., Street, Landmark"></div>
+          <div class="field-row">
+            <div class="field"><label>City</label><input type="text" required id="f-city" placeholder="Hyderabad"></div>
+            <div class="field"><label>State</label><input type="text" required id="f-state" placeholder="Telangana"></div>
+            <div class="field"><label>PIN Code</label><input type="text" required id="f-pin" pattern="[0-9]{6}" placeholder="500081"></div>
+          </div>
+        </form>
+      </div>
+
+      <div class="co-step glass reveal">
+        <h3><span class="num">2</span> Payment Method</h3>
+        <div class="pay-methods">
+          <label class="pay-option active" data-m="upi">
+            <input type="radio" name="pay" checked onclick="selectPay('upi',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10h18M7 15h.01M11 15h2"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
+            <div><strong>UPI</strong><div style="font-size:.8rem; color:var(--ink-400);">Pay via Google Pay, PhonePe, Paytm</div></div>
+          </label>
+          <label class="pay-option" data-m="card">
+            <input type="radio" name="pay" onclick="selectPay('card',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+            <div><strong>Credit / Debit Card</strong><div style="font-size:.8rem; color:var(--ink-400);">Visa, Mastercard, RuPay</div></div>
+          </label>
+          <label class="pay-option" data-m="cod">
+            <input type="radio" name="pay" onclick="selectPay('cod',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <div><strong>Cash on Delivery</strong><div style="font-size:.8rem; color:var(--ink-400);">Pay when your order arrives</div></div>
+          </label>
+        </div>
+        <div id="pay-detail-upi" style="margin-top:18px;">
+          <div class="field"><label>UPI ID</label><input type="text" id="f-upi" placeholder="yourname@upi"></div>
+        </div>
+        <div id="pay-detail-card" style="margin-top:18px; display:none;">
+          <div class="field"><label>Card Number</label><input type="text" id="f-card" placeholder="1234 5678 9012 3456" maxlength="19"></div>
+          <div class="field-row">
+            <div class="field"><label>Expiry</label><input type="text" placeholder="MM/YY" maxlength="5"></div>
+            <div class="field"><label>CVV</label><input type="password" placeholder="•••" maxlength="3"></div>
+          </div>
+        </div>
+        <p style="font-size:.78rem; color:var(--ink-400); margin-top:6px;">🔒 Demo checkout — no real charge is made. Connect a payment gateway (Razorpay/Stripe) with your merchant keys on a real backend to accept live payments.</p>
+      </div>
+    </div>
+
+    <div class="summary-card glass reveal" id="co-summary"></div>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+
+<script src="js/products-data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/products.js"></script>
+<script src="js/partials.js"></script>
+<script>
+  initPartials('');
+  let paymentMethod = 'upi';
+
+  function selectPay(m, el){
+    paymentMethod = m;
+    document.querySelectorAll('.pay-option').forEach(o => o.classList.remove('active'));
+    el.closest('.pay-option').classList.add('active');
+    document.getElementById('pay-detail-upi').style.display = m==='upi' ? 'block':'none';
+    document.getElementById('pay-detail-card').style.display = m==='card' ? 'block':'none';
+  }
+
+  function renderSummary(){
+    const cart = VASTRAA.getCart();
+    const sumEl = document.getElementById('co-summary');
+    if(cart.length === 0){
+      sumEl.innerHTML = `<h3>Order Summary</h3><p style="color:var(--ink-400); margin:20px 0;">Your bag is empty.</p><a href="shop.html" class="btn btn-primary btn-block">Shop Now</a>`;
+      return 0;
+    }
+    let subtotal = 0;
+    const rows = cart.map(item => {
+      const p = CATALOG.getById(item.productId);
+      subtotal += p.price * item.qty;
+      return `<div style="display:flex; justify-content:space-between; font-size:.86rem; margin-bottom:10px; color:var(--ink-600);"><span>${p.name.slice(0,26)}${p.name.length>26?'…':''} × ${item.qty}</span><span>${VASTRAA.money(p.price*item.qty)}</span></div>`;
+    }).join('');
+    const shipping = subtotal >= 1999 ? 0 : 99;
+    const total = subtotal + shipping;
+    sumEl.innerHTML = `
+      <h3>Order Summary</h3>
+      <div style="margin:16px 0;">${rows}</div>
+      <div class="summary-row"><span>Subtotal</span><span>${VASTRAA.money(subtotal)}</span></div>
+      <div class="summary-row"><span>Shipping</span><span>${shipping===0?'FREE':VASTRAA.money(shipping)}</span></div>
+      <div class="summary-row total"><span>Total Payable</span><span>${VASTRAA.money(total)}</span></div>
+      <button class="btn btn-primary btn-block btn-lg sheen" style="margin-top:18px;" onclick="placeOrder()">Place Order — ${VASTRAA.money(total)}</button>
+      <p style="text-align:center; font-size:.78rem; color:var(--ink-400); margin-top:12px;">By placing your order you agree to our Terms &amp; Privacy Policy.</p>`;
+    return total;
+  }
+
+  function placeOrder(){
+    const form = document.getElementById('address-form');
+    if(!form.checkValidity()){ form.reportValidity(); return; }
+    const cart = VASTRAA.getCart();
+    if(cart.length === 0) return;
+    const address = {
+      name: document.getElementById('f-name').value,
+      phone: document.getElementById('f-phone').value,
+      line: document.getElementById('f-address').value,
+      city: document.getElementById('f-city').value,
+      state: document.getElementById('f-state').value,
+      pin: document.getElementById('f-pin').value
+    };
+    let subtotal = 0;
+    cart.forEach(i => { subtotal += CATALOG.getById(i.productId).price * i.qty; });
+    const shipping = subtotal >= 1999 ? 0 : 99;
+    const totals = { subtotal, shipping, total: subtotal + shipping };
+    const order = VASTRAA.placeOrder(cart, address, paymentMethod, totals);
+    location.href = 'order-confirmation.html?id=' + order.id;
+  }
+
+  renderSummary();
+</script>
+</body>
+</html>
